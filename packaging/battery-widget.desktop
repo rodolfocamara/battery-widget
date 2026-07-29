@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Battery Widget
+Comment=Headset, keyboard and mouse battery in a floating widget
+Exec=battery-widget
+Icon=battery
+Terminal=false
+Categories=Utility;
+# The widget is a layer-shell surface, not a window — it should appear neither
+# in the task switcher nor in application menus.
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

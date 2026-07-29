@@ -1,0 +1,22 @@
+# battery-widget — access to the HID devices the widget needs to read.
+#
+# Installation:
+#   sudo install -m 644 packaging/60-battery-widget.rules /etc/udev/rules.d/
+#   sudo udevadm control --reload-rules && sudo udevadm trigger
+# Then unplug and replug the receiver (or reboot) for the rule to apply to
+# devices that were already enumerated.
+#
+# Why TAG+="uaccess" and not MODE="0666":
+# uaccess grants access by ACL to the user of the active local session only,
+# and revokes it at logout. A keyboard's hidraw node is a keystroke channel —
+# 0666 would hand it to any process of any user on the machine, which is a
+# steep price for displaying a battery percentage.
+
+# Logitech receivers and devices (HID++ 2.0: Lightspeed, Bolt, Unifying).
+# This is what unlocks the battery of a keyboard on the dongle — the Bluetooth
+# stack cannot see those devices.
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="046d", TAG+="uaccess"
+
+# ROBOBLOQ / DX-LIGHT Quiklight LED strip, driven by the Python script from the
+# author's dotfiles (the LED button in the widget).
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="fe07", TAG+="uaccess"

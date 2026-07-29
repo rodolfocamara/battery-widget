@@ -1,0 +1,59 @@
+[audio]
+# Substring searched for in both the description and the name of the
+# sink/endpoint. On Linux, "bluez_output" matches any connected Bluetooth
+# headset, and "hdmi" matches the monitor output (whose name comes from the
+# GPU, not the monitor). See docs/linux.md.
+primary = "soundcore Liberty 4 Pro"
+secondary = "LG"
+
+[ble]
+disabled = false
+
+[led]
+auto_off_after = "23:00"
+
+# Monitored devices: a case-insensitive substring of the friendly name; kind
+# picks the icon (headset | keyboard | mouse) and the default alert threshold
+# (headset 30, keyboard/mouse 10).
+#
+# Optional per-device timeouts:
+#   stale_after  = age at which the reading fades (default 150s).
+#                  Formats: "90s" | "5m" | "1h" | bare seconds | "never"
+#   expire_after = age at which the cell disappears without a confirmed
+#                  disconnect (default: headset 5m, keyboard/mouse 30m;
+#                  "never" accepted). Sleeping is not disconnecting: a
+#                  keyboard on a receiver that stops answering keeps its last
+#                  reading until it expires.
+[[device]]
+match = "soundcore Liberty 4 Pro"
+kind = "headset"
+alert_below = 30
+
+[[device]]
+match = "mx mchncl"
+kind = "keyboard"
+alert_below = 10
+expire_after = "30m"
+
+[[device]]
+match = "mx master"
+kind = "mouse"
+alert_below = 10
+
+# Widget placement. Linux (Wayland) only: there an application cannot position
+# itself, so it declares an anchor and the compositor resolves it. On Windows
+# the position derives from the taskbar and this section is ignored.
+[widget]
+corner = "top-right"   # top-left | top-right | bottom-left | bottom-right
+# Which monitor to anchor to (connector name). Without it the compositor
+# picks, and that choice changes when a monitor is reconnected.
+# output = "DP-4"
+# true = sits on top of the panel (as on Windows); false = parks beside it.
+overlap_panel = true
+margin = 12            # default gap from the edges, in logical pixels
+# Optional per-side margins dodge the panel's content: the exclusive zone
+# reserves the width of the bar, but says nothing about where its applets end.
+# Both depend on the bar's thickness and go stale when it changes —
+# docs/linux.md has the formulas and how to measure the applets.
+# margin_top = 140     # below the applet above the widget
+# margin_right = 8     # (bar thickness - 48) / 2, to centre the widget

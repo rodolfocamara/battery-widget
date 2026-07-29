@@ -1,0 +1,8 @@
+/target
+**/*.rs.bk
+*.pdb
+Cargo.lock.bak
+.vscode/
+.idea/
+*.user
+battery-widget.toml

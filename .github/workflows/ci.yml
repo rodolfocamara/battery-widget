@@ -1,0 +1,53 @@
+name: CI
+
+# Windows is the target that cannot be verified on the development machine
+# (Linux, with no cross toolchain), so this workflow is the only proof that the
+# build there still stands. The Linux job exists for the symmetric reason:
+# since the port it is a first-class target, and it should not depend on
+# someone remembering to run the tests by hand.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# A push on top of another cancels the previous run for the same ref.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Versions
+        run: |
+          rustc --version
+          cargo --version
+      # `check` before `test` so a compile error shows up as a compile error,
+      # not buried in the middle of the test output.
+      - name: Build
+        run: cargo check --locked --all-targets
+      - name: Tests
+        run: cargo test --locked
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # libwayland-dev: wayland-client links at build time.
+      # libxkbcommon-dev: the smithay-client-toolkit build script looks for it
+      # through pkg-config and aborts without it.
+      # fonts-dejavu-core: the text atlas looks for DejaVu Bold, and with no
+      # font the tests that check number pixels have nothing to measure.
+      - name: System dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwayland-dev libxkbcommon-dev fonts-dejavu-core
+      - name: Build
+        run: cargo check --locked --all-targets
+      - name: Tests
+        run: cargo test --locked

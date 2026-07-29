@@ -1,0 +1,76 @@
+[package]
+name = "battery-widget"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+# Renderer: pure Rust, no C, available on both platforms. tiny-skia strokes the
+# icons and the rounded panel; fontdue rasterises the text glyphs. Both write
+# into the same BGRA buffer that Win32 (UpdateLayeredWindow) and Wayland
+# (wl_shm) consume — the piece that keeps the look identical on both systems.
+[dependencies]
+tiny-skia = { version = "0.12", default-features = false, features = ["std", "simd"] }
+fontdue = "0.9"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.58", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Accessibility",
+    "Win32_Security",
+    "Win32_System_Threading",
+    "Win32_System_Diagnostics_Debug",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_SystemInformation",
+    "Win32_System_WinRT",
+    "Win32_Media",
+    "Win32_Media_Audio",
+    "Win32_Media_Audio_Endpoints",
+    "Win32_Devices_DeviceAndDriverInstallation",
+    "Win32_Devices_HumanInterfaceDevice",
+    "Win32_Devices_Properties",
+    "Win32_Devices_FunctionDiscovery",
+    "Win32_System_IO",
+    "Win32_UI_Shell_PropertiesSystem",
+    "Win32_Storage_FileSystem",
+    "Foundation",
+    "Foundation_Collections",
+    "Devices_Bluetooth_Advertisement",
+    "Storage_Streams",
+]}
+
+# Wayland: layer-shell to anchor the widget at the panel's edge (KWin exposes
+# zwlr_layer_shell_v1 v5). zbus talks to BlueZ (aggregate battery + Fast Pair
+# service data); libc covers the /dev/hidraw I/O.
+[target.'cfg(target_os = "linux")'.dependencies]
+smithay-client-toolkit = "0.21"
+wayland-client = "0.31"
+wayland-protocols-wlr = { version = "0.3", features = ["client"] }
+zbus = { version = "5", default-features = false, features = ["async-io", "blocking-api"] }
+libc = "0.2"
+
+[target.'cfg(windows)'.build-dependencies]
+embed-resource = "2"
+
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"
+overflow-checks = false
+debug = false
+incremental = false
+
+[profile.dev]
+opt-level = 1
+
+[dev-dependencies]
+# Only for the visual snapshots in the renderer tests.
+png = "0.17"
